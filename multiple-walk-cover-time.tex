@@ -1,0 +1,1053 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,url,booktabs,longtable,array}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{tikz}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Cover Time of Multiple Random Walks on Regular Graphs}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{27 December 2026}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\usepackage{needspace}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be a finite connected simple regular graph on $n\ge 2$ vertices, and let $T_G$ be the cover time of $k$ independent lazy simple random walks started at independent uniform vertices. We prove that there exists a universal constant $C$ (explicitly $C = 2060\cdot 1024^2$) such that
+\[
+\E[T_G] \le C\left(\frac{n\log(k+1)}{k}\right)^2
+\]
+for every integer $k\ge 1$. Rivera, Sauerwald, and Sylvester wrote that they suspect the cycle to be asymptotically the worst case among regular graphs, which suggests a bound of order $(n\log k/k)^2$; our theorem gives this bound for every $k\ge 2$. Bounds with $\log n$ in place of $\log k$ were known. The new range is that where $k$ tends to infinity with $k=n^{o(1)}$, for example $k=\lfloor\log n\rfloor$. The proof combines an exponential occupation comparison derived via a symmetric Feynman--Kac matrix, effective-resistance net bounds obtained from geodesic ball packing and Foster's trace identity, multi-scale chaining down to unit resistance, and Feige's single-walk cover bound.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\leavevmode\phantomsection\label{nd:39}%
+Let $G=(V,E)$ be a finite connected simple undirected $d$-regular graph on $n\ge 2$ vertices. Since $G$ is connected and simple on at least two vertices, its common degree satisfies $1\le d\le n-1$. \leavevmode\phantomsection\label{nd:38}%
+Let $P$ be the transition matrix of the lazy simple random walk on $G$:
+\[
+P(x,x)=\frac12, \qquad
+P(x,y)=\frac{1}{2d} \quad\text{if }\{x,y\}\in E, \qquad
+P(x,y)=0 \quad\text{otherwise.}
+\]
+Because $G$ is undirected and $d$-regular, $P$ is symmetric and doubly stochastic, so the uniform distribution $\pi(x)=1/n$ on $V$ is stationary and reversible for $P$.
+
+\leavevmode\phantomsection\label{nd:37}%
+Given an integer $k\ge 1$, let $(X^1_a)_{a\ge 0},\ldots,(X^k_a)_{a\ge 0}$ be $k$ independent Markov chains with transition matrix $P$ whose initial positions $X^1_0,\ldots,X^k_0$ are independent and uniformly distributed on $V$. \leavevmode\phantomsection\label{nd:36}%
+Define their joint cover time (counting initial positions as visits) by
+\[
+T_G = \min\bigl\{t\in\mathbb{Z}_{\ge 0} : \{X^i_a : 1\le i\le k,\ 0\le a\le t\}=V\bigr\}.
+\]
+Throughout this paper, all logarithms are natural.
+
+The picture to keep in mind is the cycle: $k$ random starting points (with $2\le k\le n$) leave a largest gap of length about $(n/k)\log k$, and a walk needs about the square of that length in time to cross it. No regular graph turns out to be harder than this. Our main result is the following universal upper bound.
+
+\begin{theorem}\label{thm:main}\phantomsection\label{nd:35}
+There exists a universal constant $C$ (one may take $C = 2060\cdot 1024^2$) such that for every finite connected simple regular graph $G$ on $n\ge 2$ vertices and every integer $k\ge 1$,
+\[
+\E[T_G] \le C\left(\frac{n\log(k+1)}{k}\right)^2.
+\]
+In particular, for every $n\ge 8$ and $k=\lfloor\log n\rfloor$, one has $2\le k\le n$ and hence $\E[T_G]\le C(n\log(k+1)/k)^2$.
+\end{theorem}
+
+In words: however a regular graph is wired, $k$ walks started at random cover it in expected time at most a constant times $(n/k)^2$ times the square of a logarithm of $k$, so that $k$ walkers gain almost a factor $k^2$ in this worst-case bound. The constants are far from sharp and the multiple-walk part of the statement is only asymptotic: the argument for $k$ walks is used only when $1024\log(k+1)<k$, that is, when $k\ge 9365$. For smaller $k$ the theorem is the single-walk bound.
+
+\subsection*{Background and related work}
+
+\leavevmode\phantomsection\label{nd:34}%
+For a single random walk ($k=1$), Kahn, Linial, Nisan, and Saks~\cite{KLNS} proved that every connected simple regular graph on $n$ vertices has worst-case cover time $t_{\mathrm{cov}} = O(n^2)$, matching the order of the $n$-cycle $C_n$; Feige~\cite{Fei} subsequently tightened the leading constant to $2n^2$ (see also \cite[Chapter~6, Theorem~15]{AF}).
+
+The systematic study of covering graphs with $k$ independent parallel random walks was initiated by Alon, Avin, Kouck\'y, Kozma, Lotker, and Tuttle~\cite{AAKKLT}, with tight bounds on several canonical graph families established by Els\"asser and Sauerwald~\cite{ES}. Write $t_{\mathrm{cov}}^{(k)}(\pi)$ for the expected cover time of $k$ walks started independently from the stationary distribution $\pi$; in the setting above, $t_{\mathrm{cov}}^{(k)}(\pi)=\E[T_G]$. \leavevmode\phantomsection\label{nd:33}%
+Rivera, Sauerwald, and Sylvester~\cite[Theorem~3.1]{RSS} proved the general upper bound
+\[
+t_{\mathrm{cov}}^{(k)}(\pi) = O\!\left(\left(\frac{m}{k\,d_{\min}}\right)^2 \log^2 n\right)
+\]
+for every connected graph with $m$ edges and minimum degree $d_{\min}$ and every $k\ge 1$. (Here, and only here, $m$ is a number of edges.) On regular graphs, $m/d_{\min}=n/2$, which yields $O((n\log n/k)^2)$. For the $n$-cycle $C_n$, \cite[Table~1]{RSS} records
+\[
+t_{\mathrm{cov}}^{(k)}(\pi) = \Theta\!\left(\left(\frac{n\log k}{k}\right)^2\right)
+\qquad\text{for }2\le k\le n.
+\]
+(Theorem~5.1 of \cite{RSS} is printed for every integer $k\ge 2$. For fixed $n$ and large $k$, however, the cover time decays exponentially in $k$, so we use only the range of the table.)
+
+In \cite[\S6]{RSS} the authors note that Theorem~3.1 implies $O((n/k)^2\log^2 n)$ on regular graphs for every $k\ge 1$, and that this bound is tight for the cycle when $k$ is polynomial in $n$ but not for smaller $k$. They write that they suspect that for any $k\ge 1$ the cycle is (asymptotically) the worst case for $t_{\mathrm{cov}}^{(k)}(\pi)$ among regular graphs, which suggests $t_{\mathrm{cov}}^{(k)}(\pi)=O((n/k)^2\log^2 k)$. The last expression vanishes at $k=1$, so we read it for $k\ge 2$. There $\log(k+1)\le (\log_2 3)\log k$, and therefore Theorem~\ref{thm:main} gives this bound. Comparing with the cycle, no connected simple regular graph on $n$ vertices has a stationary cover time of larger order than $C_n$ when $1\le k\le n$ (for $k=1$ both orders are $n^2$).
+
+Bounds with $\log n$ in the place of $\log k$ were available before for large $k$. Aldous and Fill~\cite[Chapter~6, Proposition~17]{AF} show that on a regular graph the expected cover time of $k$ walks from uniform starting vertices is at most $(25+o(1))\,n^2\log^2 n/k^2$ as $n\to\infty$ with $k\ge 6\log n$. Benjamini, Fontes, Hermon, and Machado~\cite[Proposition~2.8]{BFHM} show that on a finite connected regular graph, if $\log n/k$ is small, then $k$ walks from independent uniform vertices cover the graph in time $O((n\log n/k)^2)$ with probability at least $1-1/n$. Both statements concern walks without laziness. \leavevmode\phantomsection\label{nd:32}%
+The order $n^2$ for bounded $k$ is classical, and for $k\ge n^{\varepsilon}$ with a fixed $\varepsilon>0$ one has $\log n\le \varepsilon^{-1}\log k$, so that \cite[Theorem~3.1]{RSS} already gives the bound of Theorem~\ref{thm:main} with a constant depending on $\varepsilon$. What is new is the range where $k$ tends to infinity with $k=n^{o(1)}$. We are not aware of an earlier proof there.
+
+\leavevmode\phantomsection\label{nd:31}%
+More recently, Hermon and Sousi~\cite[Theorem~1.2]{HS} proved that for every finite irreducible reversible Markov chain with stationary distribution $\pi$,
+\[
+\E_{\pi^{\otimes k}}[\tau_{\mathrm{cov}}(k)] \le C'\left\lceil \frac{t_{\mathrm{cov}}}{k}\right\rceil,
+\]
+where $t_{\mathrm{cov}}=\max_x\E_x[\tau_{\mathrm{cov}}(1)]$ is the worst-case single-walk cover time. On regular graphs this gives $O(n^2/k)$ for $k\le n$, which improves on $O((n\log n/k)^2)$ for small $k$ but remains larger than $(n\log(k+1)/k)^2$ by a factor of $k/\log^2(k+1)$ whenever $k\to\infty$ with $k\le n$. For $k=\lfloor\log n\rfloor$ it gives $O(n^2/\log n)$, while Theorem~\ref{thm:main} gives $O((n\log\log n/\log n)^2)$.
+
+\subsection*{Overview of the proof}
+
+\leavevmode\phantomsection\label{nd:30}%
+A direct union bound over all $n$ vertices fails in the logarithmic regime: at time $t \asymp (n\log(k+1)/k)^2$, the general pointwise bound for the probability that a fixed vertex is missed is only $\exp(-c k\sqrt{t}/n) = (k+1)^{-c'}$ (on particular graphs, such as expanders, the true probability is much smaller), so multiplying by $n$ diverges when $k=\lfloor\log n\rfloor$ (Figure~\ref{fig:union}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[gray] (0,0) circle (2);
+  \foreach \ang in {0,10,...,350}
+    {\node[circle,fill=red!75!black,inner sep=1.4pt] at (\ang:2) {};}
+  \node[align=center] at (0,0) {$n$ separate\\ failure terms};
+  \node at (0,-2.8) {(a) union bound over $V$};
+  \begin{scope}[xshift=7.5cm]
+    \draw[gray] (0,0) circle (2);
+    \foreach \ang in {0,10,...,350}
+      {\node[circle,fill=gray,inner sep=1pt] at (\ang:2) {};}
+    \foreach \ang in {40,130,220,310}
+      {\draw[very thick,blue!70!black] (\ang-38:2.3) arc (\ang-38:\ang+38:2.3);
+       \node[circle,fill=blue!70!black,inner sep=2.8pt] at (\ang:2) {};}
+    \node[align=center] at (0,0) {terms only for\\ $N(r)$, then\\ chaining};
+    \node at (0,-2.8) {(b) union bound over a coarse net};
+  \end{scope}
+\end{tikzpicture}
+\caption{Why a union bound over vertices costs too much. In (a) every vertex pays the same failure probability, and $n$ is too large a factor when $k$ is logarithmic. In (b) the full price is paid only for the centers (large dots) of a coarse net $N(r)$, at most $128n/r\le 128k$ of them; each arc marks the vertices served by one center. The other vertices are reached step by step from these centers, as in Figure~\ref{fig:chain}. The picture is schematic: the numbers of dots are not actual values.}
+\label{fig:union}
+\end{figure}
+
+To overcome this, we work with the aggregate half-endpoint-weighted occupation counts $L(x)$ at a deterministic time $t$ and combine four ingredients (Figure~\ref{fig:map}):
+\begin{enumerate}
+\item \emph{Occupation comparison (Lemma~\ref{lem:transfer}):} For a single walk, Croydon~\cite[Theorem~1.1]{Cro} proved universal concentration bounds for local-time differences in the resistance metric. Here, an exact symmetric Feynman--Kac matrix identity yields an exponential moment bound for the aggregate occupation $L$ of $k$ stationary walks at deterministic time $t$: whenever the average squared increment under a probability $\mu$ from a vertex $y$ is bounded by $R$ times the Dirichlet energy, comparing two fixed thresholds $\langle\mu,L\rangle\ge u^2$ and $L(y)\le v^2$ costs at most $\exp(-(u-v)^2/R)$.
+\item \emph{Resistance geometry of simple regular graphs (Lemma~\ref{lem:geo}):} In the resistance metric $\sqrt{D}$ associated with $I-P$, every vertex admits a local averaging set $S$ of size at least $r/6$ with energy constant $2r$, and every scale $0<s\le n$ admits a maximal resistance net $N(s)$ of size at most $128n/s$. For coarse scales $s\ge 16d$ this follows from packing disjoint closed $1$-neighborhoods along geodesics; for fine scales $s<16d$ it follows from Foster's trace identity $\sum_{\{x,z\}\in E} D(x,z)=2d(n-1)$.
+\item \emph{Multi-scale chaining (Proposition~\ref{prop:tail}):} At coarse scale $r$, independence of the $k$ walks concentrates the spatial average $\langle\mu,L\rangle$ on sets of size $\ge r/6$, while Lemma~\ref{lem:transfer} transfers this lower bound to vertices of $N(r)$. Chaining along fixed parent maps through nets $N(r 16^{-j})$ down to $s_J\le 1$ (where $N(s_J)=V$) controls $\min_{x\in V} L(x)$ with an overall prefactor $O(n/r)$ rather than $n$.
+\item \emph{Single-walk recovery (Theorem~\ref{thm:main}):} Feige's theorem~\cite{Fei} shows that one lazy walk covers $G$ from any start in at most $4n^2$ expected steps. This handles the small-$k$ regime $1024 n\log(k+1)/k \ge n$, and also the time still needed after a rare failure, without ever treating post-failure positions as stationary. Remark~\ref{rem:step1} gives a second proof of a single-walk bound from Proposition~\ref{prop:tail} alone: at $r=n$ the global spatial average $\langle\pi,L\rangle = kt/n$ is deterministic, so the proposition applies even to $k=1$.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw,rounded corners,align=center,inner sep=4pt}]
+  \node[box,text width=5.4cm] (thm) at (0,0)
+    {Theorem~\ref{thm:main}\\ expected cover time of $k$ walks};
+  \node[box,text width=5cm] (prop) at (-2.8,-2.3)
+    {Proposition~\ref{prop:tail}\\ every $L(x)$ is at least $m/16$, except with small probability};
+  \node[box,text width=4.2cm] (feige) at (3.5,-2.3)
+    {Feige's theorem\\ one walk finishes the job in $4n^2$ expected steps};
+  \node[box,text width=3.4cm] (two) at (-5.1,-5)
+    {Lemma~\ref{lem:transfer}\\ much occupation near $y$ forces occupation at $y$};
+  \node[box,text width=3cm] (ind) at (-0.8,-5)
+    {independence of the $k$ walks: averages over $S$ concentrate};
+  \node[box,text width=3.4cm] (three) at (3.6,-5)
+    {Lemma~\ref{lem:geo}\\ large averaging sets $S$, small nets $N(s)$};
+  \node[box,text width=3.4cm] (fk) at (-5.1,-7.3)
+    {the symmetric matrix $M=BPB$ has spectrum in $[0,1]$};
+  \node[box,text width=3.4cm] (geo) at (3.6,-7.3)
+    {ball packing along shortest paths; Foster's trace identity};
+  \draw[->,thick] (prop.north) -- (thm.south west);
+  \draw[->,thick] (feige.north) -- (thm.south east);
+  \draw[->,thick] (two.north) -- (prop.south west);
+  \draw[->,thick] (ind.north) -- (prop.south);
+  \draw[->,thick] (three.north west) -- (prop.south east);
+  \draw[->,thick] (fk.north) -- (two.south);
+  \draw[->,thick] (geo.north) -- (three.south);
+\end{tikzpicture}
+\caption{The chain of reductions. Each arrow points from an ingredient to the statement that uses it. The left branch is probabilistic, the right branch is geometric, and they first meet in Proposition~\ref{prop:tail}.}
+\label{fig:map}
+\end{figure}
+
+The paper is organized as follows. Section~\ref{sec:transfer} proves the occupation comparison Lemma~\ref{lem:transfer}. Section~\ref{sec:geo} establishes the resistance-metric estimates and Lemma~\ref{lem:geo}. Section~\ref{sec:main} proves the chaining tail bound Proposition~\ref{prop:tail} and Theorem~\ref{thm:main}, gives the second single-walk argument (Remark~\ref{rem:step1}), and concludes with Remark~\ref{rem:extensions} on non-lazy walks and the necessity of independent starts and simplicity. A table of notation closes the paper.
+
+\section{An exponential occupation comparison}\label{sec:transfer}
+
+\leavevmode\phantomsection\label{nd:29}%
+Fix an integer $t\ge 1$. \leavevmode\phantomsection\label{nd:28}%
+Define the aggregate occupation function $L\colon V\to\mathbb{R}_{\ge 0}$ with half weight at both endpoints of each trajectory by
+\[
+L(x)=\sum_{i=1}^k\left(\frac12\one_{\{X^i_0=x\}}
+      +\sum_{a=1}^{t-1}\one_{\{X^i_a=x\}}
+      +\frac12\one_{\{X^i_t=x\}}\right),
+\qquad
+m=\frac{kt}{n}.
+\]
+When $t=1$, the middle sum is empty and $L(x)=\frac12\sum_{i=1}^k(\one_{\{X^i_0=x\}}+\one_{\{X^i_1=x\}})$. In all cases each walk contributes total mass $\frac12+(t-1)+\frac12=t$, so $\sum_{x\in V} L(x)=kt$ deterministically. By stationarity of the uniform distribution, $\PP(X^i_a=x)=1/n$ for every $i$ and $a$, whence $\E[L(x)]=m$. Moreover, because every time index $a\in\{0,\ldots,t\}$ carries a strictly positive weight, $L(x)>0$ if and only if at least one walk visits $x$ by time $t$. Figure~\ref{fig:occupation} shows one outcome.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  whole/.style={circle,fill=blue!70!black,inner sep=2pt},
+  half/.style={circle,draw=blue!70!black,thick,fill=white,inner sep=1.8pt},
+  wholetwo/.style={rectangle,fill=red!75!black,inner sep=2.3pt},
+  halftwo/.style={rectangle,draw=red!75!black,thick,fill=white,inner sep=2.1pt}]
+  \foreach \x in {0,...,5}
+    {\draw[dotted] (1.5*\x,0.25) -- (1.5*\x,-3.45);
+     \node at (1.5*\x,0.6) {$\x$};}
+  \node[anchor=east] at (-0.6,0.6) {vertex};
+  \node[anchor=east] at (-0.6,0) {$a=0$};
+  \node[anchor=east] at (-0.6,-0.8) {$a=1$};
+  \node[anchor=east] at (-0.6,-1.6) {$a=2$};
+  \node[anchor=east] at (-0.6,-2.4) {$a=3$};
+  \node[anchor=east] at (-0.6,-3.2) {$a=4$};
+  \draw[very thick,blue!70!black] (0,0) -- (1.5,-0.8) -- (3,-1.6) -- (3,-2.4) -- (1.5,-3.2);
+  \draw[very thick,dashed,red!75!black] (6,0) -- (6,-0.8) -- (4.5,-1.6) -- (6,-2.4) -- (7.5,-3.2);
+  \node[half] at (0,0) {};
+  \node[whole] at (1.5,-0.8) {};
+  \node[whole] at (3,-1.6) {};
+  \node[whole] at (3,-2.4) {};
+  \node[half] at (1.5,-3.2) {};
+  \node[halftwo] at (6,0) {};
+  \node[wholetwo] at (6,-0.8) {};
+  \node[wholetwo] at (4.5,-1.6) {};
+  \node[wholetwo] at (6,-2.4) {};
+  \node[halftwo] at (7.5,-3.2) {};
+  \draw[very thick,blue!70!black] (8.3,0) -- (9,0);
+  \node[anchor=west] at (9.1,0) {walk $1$};
+  \draw[very thick,dashed,red!75!black] (8.3,-0.8) -- (9,-0.8);
+  \node[anchor=west] at (9.1,-0.8) {walk $2$};
+  \node[half] at (8.65,-1.6) {};
+  \node[anchor=west] at (9.1,-1.6) {weight $1/2$};
+  \node[whole] at (8.65,-2.4) {};
+  \node[anchor=west] at (9.1,-2.4) {weight $1$};
+  \foreach \x/\barh in {0/0.25,1/0.75,2/1,3/0.5,4/1.25,5/0.25}
+    {\fill[gray!55] (1.5*\x-0.3,-5.6) rectangle (1.5*\x+0.3,-5.6+\barh);}
+  \draw (-0.45,-5.6) -- (7.95,-5.6);
+  \draw[dashed,thick] (-0.45,-4.933) -- (7.95,-4.933);
+  \node[anchor=west] at (8.1,-4.933) {$m=4/3$};
+  \node[anchor=east] at (-0.6,-5.95) {$L(x)$};
+  \foreach \x/\val in {0/{1/2},1/{3/2},2/{2},3/{1},4/{5/2},5/{1/2}}
+    {\node at (1.5*\x,-5.95) {$\val$};}
+\end{tikzpicture}
+\caption{The occupation $L$ for two walks on the cycle $C_6$ with $t=4$ (vertex $5$ is adjacent to vertex $0$). Endpoints of a trajectory count half. The bars add up to $kt=8$, their average is $m=4/3$ (dashed), and every bar is positive, which says that the two walks have covered the cycle by time $4$.}
+\label{fig:occupation}
+\end{figure}
+
+\paragraph{A worked example.}
+Take $G=C_6$, so that $n=6$ and $d=2$, with $k=2$, $t=4$ and the trajectories $0,1,2,2,1$ and $4,4,3,4,5$ of Figure~\ref{fig:occupation}. The first walk contributes $1/2$, $3/2$, $2$ to the vertices $0,1,2$, and the second contributes $1$, $5/2$, $1/2$ to the vertices $3,4,5$. Hence $\sum_x L(x)=8=kt$ and $m=4/3$. The resistance $D$ of Section~\ref{sec:geo} equals $4j(n-j)/n$ for two vertices of $C_n$ at graph distance $j$, which here gives $10/3$, $16/3$, $6$ for $j=1,2,3$; over the six edges it adds up to $20=2d(n-1)$. Lemma~\ref{lem:transfer} with $y=0$, $\mu$ the point mass at vertex $4$, $R=16/3$, $u^2=5/2$ and $v^2=1/2$ says that the event $\{L(4)\ge 5/2,\ L(0)\le 1/2\}$, to which this outcome belongs, has probability at most $\exp(-(u-v)^2/R)\approx 0.87$. At this size the bound is weak; it becomes useful when $(u-v)^2$ is large compared with $R$. Finally, the deterministic chaining step of Section~\ref{sec:main} can be followed on this outcome (the probability bound of Proposition~\ref{prop:tail} needs far larger parameters). With $r=n=6$ it has $J=1$, $N_0=\{0\}$ (no two vertices are at resistance more than $6$) and $N_1=V$, with thresholds $u_0^2=m/4=1/3$ and $u_1^2=9m/64=3/16$. Here $L(0)=1/2\ge 1/3$ and every $L(y)$ is at least $3/16$, so no step of the chain fails and $\min_x L(x)=1/2$ is at least $m/16=1/12$.
+
+\leavevmode\phantomsection\label{nd:27}%
+Equip $\mathbb{R}^V$ with the counting inner product $\langle f,g\rangle=\sum_{x\in V} f(x)g(x)$ and Euclidean norm $\|f\|_2=\langle f,f\rangle^{1/2}$. \leavevmode\phantomsection\label{nd:26}%
+Set $A=I-P$ and define the associated Dirichlet form
+\[
+\cE(f)=\langle f,Af\rangle
+      =\frac{1}{2d}\sum_{\{x,z\}\in E}(f(x)-f(z))^2.
+\]
+Indeed, since $G$ is simple and $d$-regular, expanding $(f(x)-f(z))^2$ over all unordered edges $\{x,z\}\in E$ gives diagonal coefficient $d/(2d)=1/2=A(x,x)$ and off-diagonal symmetric coefficient $-1/d=A(x,z)+A(z,x)$.
+
+The idea of the next lemma is that walks which spend a long time close to a vertex rarely avoid it. Closeness is measured by how much a function of small energy can change.
+
+\begin{lemma}\label{lem:transfer}\phantomsection\label{nd:25}
+Let $y\in V$, let $\mu$ be a probability measure on $V$, and suppose $R>0$ satisfies
+\begin{equation}\label{eq:avg}
+\sum_{x\in V}\mu(x)(f(x)-f(y))^2 \le R\,\cE(f)
+\qquad\text{for every }f\in\mathbb{R}^V.
+\end{equation}
+Then for all real numbers $u>v>0$,
+\[
+\PP\bigl\{\langle\mu,L\rangle\ge u^2,\ L(y)\le v^2\bigr\}
+\le \exp\!\left(-\frac{(u-v)^2}{R}\right).
+\]
+\end{lemma}
+
+In words: if the walks have spent much time, on average over $\mu$, on vertices that are close to $y$ in resistance, then it is very unlikely that they have spent little time at $y$ itself.
+
+\begin{proof}
+Suppose first that $F\in\mathbb{R}^V$ satisfies $\sum_{x\in V} F(x)f(x)^2\le \cE(f)$ for all $f\in\mathbb{R}^V$. \leavevmode\phantomsection\label{nd:24}%
+Since $\cE(f)=\|f\|_2^2-\langle f,Pf\rangle$ and $1-w\le e^{-w}$ for all $w\in\mathbb{R}$,
+\[
+\langle f,Pf\rangle \le \sum_{x\in V}(1-F(x))f(x)^2
+                    \le \sum_{x\in V} e^{-F(x)}f(x)^2.
+\]
+Let $B=\diag(e^{F(x)/2}:x\in V)$, the diagonal matrix with these entries, and let $M=BPB$. Substituting $f=Bg$ yields $\langle g,Mg\rangle\le\|g\|_2^2$ for every $g\in\mathbb{R}^V$. Because $P$ is real symmetric and entrywise nonnegative and $B$ has strictly positive diagonal entries, $M$ is also real symmetric and entrywise nonnegative; hence
+\[
+|\langle g,Mg\rangle|\le \langle |g|,M|g|\rangle\le \||g|\|_2^2=\|g\|_2^2,
+\]
+where $|g|(x)=|g(x)|$. Thus every eigenvalue of $M$ lies in $[-1,1]$ (in fact in $[0,1]$ since $P\succeq 0$), and $M^t$ is entrywise nonnegative with spectral radius at most $1$.
+
+Let $\one\in\mathbb{R}^V$ denote the all-ones vector. Writing $L=\sum_{i=1}^k L^{(i)}$ as the sum of the single-walk weighted occupations, each trajectory $(x_0,\ldots,x_t)$ has weight
+\[
+\exp\langle F,L^{(1)}\rangle
+= e^{F(x_0)/2}\Biggl(\prod_{a=1}^{t-1} e^{F(x_a)}\Biggr)e^{F(x_t)/2}
+= \prod_{a=0}^{t-1}\bigl(e^{F(x_a)/2}e^{F(x_{a+1})/2}\bigr).
+\]
+Multiply by the uniform-start path probability $n^{-1}\prod_{a=0}^{t-1} P(x_a,x_{a+1})$ and sum over $(x_0,\ldots,x_t)\in V^{t+1}$. Independence of the $k$ walks gives
+\begin{equation}\label{eq:exp}
+\E\bigl[\exp\langle F,L\rangle\bigr]
+= \left(n^{-1}\langle\one,M^t\one\rangle\right)^k \le 1,
+\end{equation}
+since $0\le \langle\one,M^t\one\rangle\le \|\one\|_2^2=n$.
+
+\leavevmode\phantomsection\label{nd:23}%
+Now let $u>v>0$, set $q=v/u\in(0,1)$, and define
+\[
+F = \frac{1-q}{R}\left(\mu - \frac{1}{q}\delta_y\right),
+\]
+where $\delta_y$ is the unit point mass at $y$. For all real $a,b$,
+\[
+(a-b)^2 - (1-q)\left(a^2-\frac{b^2}{q}\right)
+= qa^2 - 2ab + \frac{b^2}{q}
+= \left(\sqrt{q}\,a - \frac{b}{\sqrt{q}}\right)^2 \ge 0.
+\]
+Setting $a=f(x)$ and $b=f(y)$, averaging against the probability measure $\mu$, and applying \eqref{eq:avg} yields
+\[
+\sum_{x\in V} F(x)f(x)^2
+= \frac{1-q}{R}\left(\sum_{x\in V}\mu(x)f(x)^2 - \frac{1}{q}f(y)^2\right)
+\le \frac{1}{R}\sum_{x\in V}\mu(x)(f(x)-f(y))^2
+\le \cE(f)
+\]
+for every $f\in\mathbb{R}^V$ (regardless of whether $\mu(y)$ is positive). On the event $\{\langle\mu,L\rangle\ge u^2,\ L(y)\le v^2\}$, because $(1-q)/R>0$ and $1/q>0$,
+\[
+\langle F,L\rangle
+= \frac{1-q}{R}\left(\langle\mu,L\rangle - \frac{1}{q}L(y)\right)
+\ge \frac{1-v/u}{R}\left(u^2 - uv\right)
+= \frac{(u-v)^2}{R}
+\]
+(Figure~\ref{fig:halfplane}). Applying Markov's inequality to $\exp\langle F,L\rangle$ and using \eqref{eq:exp} concludes the proof.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.3cm,y=1.6cm,font=\small]
+  \fill[gray!20] (2,0) -- (6,2) -- (6,0) -- cycle;
+  \fill[blue!30] (4,0) rectangle (6,1);
+  \draw[->] (0,0) -- (6.4,0) node[right] {$\langle\mu,L\rangle$};
+  \draw[->] (0,0) -- (0,2.3) node[above] {$L(y)$};
+  \draw[thick] (2,0) -- (6,2);
+  \draw[dashed] (0,1) -- (4,1);
+  \draw[thick,blue!70!black] (4,0) -- (4,1) -- (6,1);
+  \fill (4,1) circle (1.8pt);
+  \node[below] at (2,0) {$u^2-uv$};
+  \node[below] at (4,0) {$u^2$};
+  \node[left] at (0,1) {$v^2$};
+  \node[anchor=east] at (4.9,1.75) {$\langle F,L\rangle=(u-v)^2/R$};
+  \node at (5,0.5) {event};
+\end{tikzpicture}
+\caption{Why $q=v/u$, drawn for $u=2$, $v=1$. The event of Lemma~\ref{lem:transfer} is the dark quadrant. The set where $\langle F,L\rangle\ge(u-v)^2/R$ is everything on the lower right of the slanted line $\langle\mu,L\rangle-L(y)/q=u^2-uv$. The line passes through the corner $(u^2,v^2)$, so this set contains the whole quadrant, and one exponential moment bounds its probability.}
+\label{fig:halfplane}
+\end{figure}
+
+\section{Resistance geometry of simple regular graphs}\label{sec:geo}
+
+\leavevmode\phantomsection\label{nd:22}%
+Define the effective resistance in the normalization of $A=I-P$ by
+\[
+D(x,y) = \sup_{\cE(f)>0}\frac{(f(x)-f(y))^2}{\cE(f)}
+\qquad (x,y\in V).
+\]
+Since $G$ is connected, $\cE(f)=0$ if and only if $f$ is constant, so the kernel $\ker(A)$ is the linear span $\operatorname{span}(\one)$ of the constants. \leavevmode\phantomsection\label{nd:21}%
+Let $A^+$ be the Moore--Penrose pseudoinverse of $A$, which acts as the inverse of $A$ on $\one^\perp$ and vanishes on $\operatorname{span}(\one)$; then $A^+$ is real symmetric, positive semidefinite, and strictly positive definite on $\one^\perp$. Put $b_{xy}=\delta_x-\delta_y\in\one^\perp$. For any $f\in\mathbb{R}^V$, writing $g=A^+b_{xy}$ gives $Ag=b_{xy}$, so Cauchy--Schwarz for the positive semidefinite form $\langle\cdot,A\cdot\rangle$ yields
+\[
+(f(x)-f(y))^2 = \langle Ag,f\rangle^2 \le \langle g,Ag\rangle\,\cE(f) = \langle b_{xy},A^+b_{xy}\rangle\,\cE(f),
+\]
+with equality at $f=g$ whenever $x\ne y$ (in which case $\cE(g)=\langle b_{xy},A^+b_{xy}\rangle>0$). Since $D(x,x)=0$, we have
+\[
+D(x,y) = \langle b_{xy},A^+b_{xy}\rangle = \bigl\|(A^+)^{1/2}\delta_x - (A^+)^{1/2}\delta_y\bigr\|_2^2
+\]
+for all $x,y\in V$. In particular, $\sqrt{D}$ is a metric on $V$.
+
+\leavevmode\phantomsection\label{nd:20}%
+Write $\dist(x,y)$ for the shortest-path graph distance in $G$, and $B_G(y,h)=\{x\in V:\dist(y,x)\le h\}$ for the closed graph ball of integer radius $h\ge 0$. We claim that for all distinct $x,y\in V$,
+\begin{equation}\label{eq:path}
+2 \le D(x,y) \le 2d\,\dist(x,y) \le 6n.
+\end{equation}
+For the first inequality, test $f=\delta_x$: $(f(x)-f(y))^2=1$ and $\cE(\delta_x)=A(x,x)=1/2$, giving $D(x,y)\ge 2$. \leavevmode\phantomsection\label{nd:19}%
+For the second inequality, let $x=v_0,v_1,\ldots,v_h=y$ be a shortest path of length $h=\dist(x,y)$. Its $h$ edges are distinct, so Cauchy--Schwarz gives
+\[
+(f(x)-f(y))^2 = \left(\sum_{j=0}^{h-1}(f(v_j)-f(v_{j+1}))\right)^2
+\le h\sum_{j=0}^{h-1}(f(v_j)-f(v_{j+1}))^2
+\le 2dh\,\cE(f),
+\]
+whence $D(x,y)\le 2d\,\dist(x,y)$ (which also holds trivially for $x=y$).
+
+To verify the last inequality in \eqref{eq:path} and to lower-bound graph ball sizes, consider any integer $h\ge 1$ and any vertex $y\in V$. Either $B_G(y,h)=V$ (so $|B_G(y,h)|=n$), or there exists a vertex at distance strictly greater than $h$ from $y$, in which case truncating a shortest path produces a shortest path $y=v_0,v_1,\ldots,v_h$ of length $h$. Consider the indices $3j$ with $0\le 3j<h$, of which there are $\lceil h/3\rceil\ge h/3$. For each such index, the closed $1$-neighborhood $B_G(v_{3j},1)$ has size $d+1$ (by simplicity and $d$-regularity) and is contained in $B_G(y,h)$ (since $3j+1\le h$). Moreover, these closed $1$-neighborhoods are pairwise disjoint, because $\dist(v_{3j},v_{3j'})=3|j-j'|\ge 3$ for $j\ne j'$ (Figure~\ref{fig:packing}). Consequently,
+\begin{equation}\label{eq:ball}
+|B_G(y,h)| \ge \min\!\left\{n,\ \left\lceil\frac{h}{3}\right\rceil(d+1)\right\}
+           \ge \min\!\left\{n,\ \frac{hd}{3}\right\}.
+\end{equation}
+Applying the same disjoint-neighborhood count to a shortest path of length $h=\dist(x,y)\ge 1$ between distinct $x$ and $y$ yields $n\ge hd/3$, so $2d\,\dist(x,y)=2hd\le 6n$, completing the proof of \eqref{eq:path}. (The resulting bound $3n/d$ on the diameter is \cite[Chapter~6, Lemma~10]{AF}.)
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  dot/.style={circle,fill,inner sep=1.6pt},
+  leaf/.style={circle,draw,fill=white,inner sep=1.6pt},
+  center/.style={circle,fill=blue!70!black,inner sep=2.6pt}]
+  \draw[thick] (0,0) -- (12,0);
+  \draw[dashed,thick,blue!70!black] (0.2,0) ellipse (1.75 and 1.4);
+  \draw[dashed,thick,blue!70!black] (4.5,0) ellipse (1.9 and 1.4);
+  \draw[dashed,thick,blue!70!black] (9,0) ellipse (1.9 and 1.4);
+  \draw (-1.1,0) -- (0,0);
+  \draw (0,-1) -- (0,1);
+  \draw (4.5,-1) -- (4.5,1);
+  \draw (9,-1) -- (9,1);
+  \node[leaf] at (-1.1,0) {};
+  \foreach \x in {0,4.5,9}
+    {\node[leaf] at (\x,1) {};
+     \node[leaf] at (\x,-1) {};}
+  \foreach \i in {0,...,8}
+    {\node[dot] at (1.5*\i,0) {};}
+  \node[center] at (0,0) {};
+  \node[center] at (4.5,0) {};
+  \node[center] at (9,0) {};
+  \foreach \i in {1,2,4,5,7,8}
+    {\node[below] at (1.5*\i,-0.05) {$v_{\i}$};}
+  \node[below right,inner sep=2pt] at (0,-0.05) {$v_0=y$};
+  \node[below right,inner sep=2pt] at (4.5,-0.05) {$v_3$};
+  \node[below right,inner sep=2pt] at (9,-0.05) {$v_6$};
+  \draw[<->] (0,1.75) -- node[above] {$3$ steps} (4.5,1.75);
+  \draw[<->] (4.5,1.75) -- node[above] {$3$ steps} (9,1.75);
+  \draw[<->] (0,-1.85) -- node[below] {$h=8$ steps of a shortest path from $y$} (12,-1.85);
+\end{tikzpicture}
+\caption{Ball packing along a shortest path, drawn for $h=8$ and $d=4$ (only the edges at the three centers are shown besides the path). The dashed closed $1$-neighborhoods of $v_0,v_3,v_6$ each hold $d+1=5$ vertices, cannot share a vertex because the centers are too far apart, and lie within distance $8$ of $y$. So $B_G(y,8)$ has at least $15$ vertices, more than $hd/3$.}
+\label{fig:packing}
+\end{figure}
+
+A simple regular graph cannot be thin: every few steps along a shortest path bring about $d$ new vertices. This gives large local sets, and it limits how many points can be far apart.
+
+\needspace{5\baselineskip}
+\begin{lemma}\label{lem:geo}\phantomsection\label{nd:18}
+Let $G=(V,E)$ be a connected simple $d$-regular graph on $n\ge 2$ vertices.
+\begin{enumerate}
+\item For every real $1\le r\le n$ and every $y\in V$, there exists a subset $S\subseteq V$ of size $|S|\ge r/6$ whose uniform probability measure satisfies \eqref{eq:avg} with $R=2r$.
+\item For every real $0<s\le n$, there exists a subset $N(s)\subseteq V$ such that
+\[
+|N(s)| \le \frac{128n}{s}
+\qquad\text{and}\qquad
+\min_{z\in N(s)} D(x,z) \le s \quad\text{for all }x\in V.
+\]
+For $0<s\le 1$, one may take $N(s)=V$.
+\end{enumerate}
+\end{lemma}
+
+In words: around every vertex there is a set of at least $r/6$ vertices whose resistance to it is, on average, of order $r$; and about $n/s$ centers are enough to come within resistance $s$ of every vertex.
+
+\begin{proof}
+For part~(1), consider two cases (Figure~\ref{fig:sets}). If $r\ge d$, let $h=\lfloor r/d\rfloor\ge 1$ and $S=B_G(y,h)$. Since $w<\lfloor w\rfloor+1\le 2\lfloor w\rfloor$ for all real $w\ge 1$, we have $h\ge r/(2d)$. By \eqref{eq:ball} and the assumption $r\le n$,
+\[
+|S| \ge \min\!\left\{n,\ \frac{hd}{3}\right\} \ge \min\!\left\{n,\ \frac{r}{6}\right\} = \frac{r}{6}.
+\]
+Furthermore, every $x\in S$ satisfies $D(x,y)\le 2d\,\dist(x,y)\le 2dh\le 2r$ by \eqref{eq:path}, so $(f(x)-f(y))^2\le 2r\,\cE(f)$ for all $x\in S$; averaging over $S$ gives \eqref{eq:avg} with $R=2r$. If instead $1\le r<d$, let $S=\{x\in V:\{x,y\}\in E\}$ be the $d$ neighbors of $y$. By simplicity, $|S|=d>r\ge r/6$, and summing over the $d$ edges incident to $y$ yields
+\[
+\frac{1}{d}\sum_{x\in S}(f(x)-f(y))^2
+\le \frac{1}{d}\sum_{\{u,w\}\in E}(f(u)-f(w))^2
+= 2\,\cE(f) \le 2r\,\cE(f),
+\]
+since $r\ge 1$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  dot/.style={circle,fill,inner sep=1.7pt},
+  inS/.style={circle,fill=blue!70!black,inner sep=2.2pt}]
+  \fill[blue!15,rounded corners] (0.6,-0.35) rectangle (4.8,0.35);
+  \draw[thick] (0,0) -- (5.4,0);
+  \draw[thick,dashed] (-0.6,0) -- (0,0);
+  \draw[thick,dashed] (5.4,0) -- (6,0);
+  \node[dot] at (0,0) {};
+  \node[dot] at (5.4,0) {};
+  \foreach \x in {0.9,1.8,3.6,4.5}
+    {\node[inS] at (\x,0) {};}
+  \node[inS,draw=black,very thick] at (2.7,0) {};
+  \node at (2.7,-0.6) {$y$};
+  \node at (2.7,0.75) {$S=B_G(y,2)$, five vertices};
+  \node at (2.7,-1.9) {(a) $r\ge d$: here $d=2$, $r=5$, $h=2$};
+  \begin{scope}[xshift=10cm]
+    \foreach \ang in {0,60,...,300}
+      {\draw[thick] (0,0) -- (\ang:1.2);
+       \node[inS] at (\ang:1.2) {};}
+    \node[circle,draw=blue!70!black,very thick,fill=white,inner sep=2.4pt] at (0,0) {};
+    \node at (270:0.45) {$y$};
+    \node at (0,1.65) {$S$: the $d$ neighbors of $y$};
+    \node at (0,-1.9) {(b) $r<d$: here $d=6$, $r=3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two choices of the averaging set $S$ (filled). In (a) the degree is small compared with $r$, and a graph ball of radius $\lfloor r/d\rfloor$ is large enough while staying within resistance $2r$. In (b) the degree exceeds $r$: a single neighbor need not be within resistance $2r$, but the neighbors are so on average, and they already number at least $r/6$.}
+\label{fig:sets}
+\end{figure}
+
+For part~(2), choose $N(s)\subseteq V$ maximal under inclusion with the property that $D(y,z)>s$ for all distinct $y,z\in N(s)$. Maximality immediately gives $\min_{z\in N(s)} D(x,z)\le s$ for every $x\in V$. When $0<s\le 1$, the lower bound $D(y,z)\ge 2>s$ from \eqref{eq:path} forces $N(s)=V$, which also satisfies $|V|=n\le 128n/s$.
+
+\leavevmode\phantomsection\label{nd:17}%
+For every $y\in N(s)$, set $U_y=\{x\in V: D(x,y)<s/4\}$. These sets are pairwise disjoint: if $x\in U_y\cap U_z$ for distinct $y,z\in N(s)$, then the triangle inequality for $\sqrt{D}$ gives $\sqrt{D(y,z)}\le \sqrt{D(y,x)}+\sqrt{D(x,z)}<\sqrt{s}$, contradicting $D(y,z)>s$.
+
+If $s\ge 16d$, set $h=\lfloor s/(16d)\rfloor\ge 1$, so $h\ge s/(32d)$. For every $y\in N(s)$ and $x\in B_G(y,h)$, \eqref{eq:path} gives $D(x,y)\le 2dh\le s/8<s/4$, whence $B_G(y,h)\subseteq U_y$. By \eqref{eq:ball} and $s\le n$,
+\[
+|U_y| \ge |B_G(y,h)| \ge \min\!\left\{n,\ \frac{hd}{3}\right\} \ge \min\!\left\{n,\ \frac{s}{96}\right\} = \frac{s}{96}.
+\]
+Disjointness of the sets $U_y$ implies $|N(s)|\le 96n/s \le 128n/s$.
+
+If $0<s<16d$, observe that the combinatorial graph Laplacian satisfies $\sum_{\{x,z\}\in E} b_{xz}b_{xz}^{\mathsf{T}}=2dA$, because both symmetric matrices define the same quadratic form $2d\,\cE(f)$. \leavevmode\phantomsection\label{nd:16}%
+Hence, writing $\tr$ for the trace,
+\[
+\sum_{\{x,z\}\in E} D(x,z)
+= \tr\!\left(A^+\sum_{\{x,z\}\in E} b_{xz}b_{xz}^{\mathsf{T}}\right)
+= 2d\,\tr(A^+A) = 2d(n-1),
+\]
+since $A^+A$ is the orthogonal projection onto the $(n-1)$-dimensional subspace $\one^\perp$. Summing over oriented edges doubles this identity:
+\[
+\sum_{y\in V}\sum_{x:\{x,y\}\in E} D(x,y) = 4d(n-1).
+\]
+Call a vertex $y\in N(s)$ \emph{heavy} if at least $d/2$ of its neighbors $x$ satisfy $D(x,y)\ge s/4$ (Figure~\ref{fig:heavy}). Each heavy vertex contributes at least $(d/2)(s/4)=ds/8$ to the oriented-edge sum, so the number of heavy vertices in $N(s)$ is strictly less than $4d(n-1)/(ds/8)<32n/s$. Every non-heavy vertex $y\in N(s)$ has strictly fewer than $d/2$ neighbors with $D(x,y)\ge s/4$, and therefore has more than $d/2$ (in particular, at least $d/2$) neighbors belonging to $U_y$. By pairwise disjointness of the sets $U_y$, there are at most $n/(d/2)=2n/d<32n/s$ non-heavy centers in $N(s)$, using $s<16d$. Combining both counts gives $|N(s)|<64n/s\le 128n/s$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  inball/.style={circle,fill=blue!70!black,inner sep=2.2pt},
+  outball/.style={circle,draw=red!75!black,very thick,fill=white,inner sep=2.2pt}]
+  \draw[dashed,thick,blue!70!black] (0,0) circle (1.4);
+  \foreach \ang in {30,90,210,270}
+    {\draw (0,0) -- (\ang:1);
+     \node[inball] at (\ang:1) {};}
+  \foreach \ang in {150,330}
+    {\draw[red!75!black,thick] (0,0) -- (\ang:2.1);
+     \node[outball] at (\ang:2.1) {};}
+  \node[circle,fill,inner sep=2.4pt] at (0,0) {};
+  \node[anchor=west] at (0.25,0) {$y$};
+  \node at (60:1.72) {$U_y$};
+  \node[anchor=north,align=center,text width=5.8cm] at (0,-2.45)
+    {(a) not heavy: more than $d/2$ neighbors lie in $U_y$};
+  \begin{scope}[xshift=7.5cm]
+    \draw[dashed,thick,blue!70!black] (0,0) circle (1.4);
+    \foreach \ang in {90,210,330}
+      {\draw (0,0) -- (\ang:1);
+       \node[inball] at (\ang:1) {};}
+    \foreach \ang in {30,150,270}
+      {\draw[red!75!black,thick] (0,0) -- (\ang:2.1);
+       \node[outball] at (\ang:2.1) {};}
+    \node[circle,fill,inner sep=2.4pt] at (0,0) {};
+    \node[anchor=west] at (0.25,0) {$y$};
+    \node at (60:1.72) {$U_y$};
+    \node[anchor=north,align=center,text width=5.8cm] at (0,-2.45)
+      {(b) heavy: at least $d/2$ edges at $y$ have $D\ge s/4$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The case split for fine scales, drawn for $d=6$; the dashed circle stands for the resistance ball $U_y$, not for a graph ball. A center of type (a) owns many vertices, and the balls are disjoint, so there are few such centers. A center of type (b) uses up much of the total resistance over all edges, which Foster's identity fixes, so there are few of these too.}
+\label{fig:heavy}
+\end{figure}
+
+\section{Multi-scale chaining and proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+The plan is to ask first that the few centers of a coarse net be well visited, and then to pass from each center to nearby points, at finer and finer scales, giving up a little of the threshold at each step. Finer scales have more points, but their failures are much rarer.
+
+\needspace{5\baselineskip}
+\begin{proposition}\label{prop:tail}\phantomsection\label{nd:15}
+Let $G=(V,E)$ be a connected simple $d$-regular graph on $n\ge 2$ vertices, let $k\ge 1$ and $t\ge 1$ be integers, let $1\le r\le n$ be real, and set $m=kt/n$. Define
+\[
+\lambda = \frac{1}{64}
+\begin{cases}
+\min\{kr/n,\, m/r\}, & r<n,\\
+m/n, & r=n.
+\end{cases}
+\]
+If $\lambda\ge 2$, then
+\[
+\PP\!\left\{\min_{x\in V} L(x) < \frac{m}{16}\right\} \le 4352\,\frac{n}{r}\,e^{-\lambda}.
+\]
+\end{proposition}
+
+In words: every vertex receives at least a sixteenth of its fair share $m$ of the visits, except with probability of order $(n/r)e^{-\lambda}$, where the factor $n/r$ counts coarse centers rather than vertices.
+
+\begin{proof}
+We first establish the pointwise bound
+\begin{equation}\label{eq:base}
+\PP\!\left\{L(y)<\frac{m}{4}\right\} \le 2e^{-\lambda}
+\qquad\text{for every }y\in V.
+\end{equation}
+Fix $y\in V$. When $r<n$, choose $S\subseteq V$ from Lemma~\ref{lem:geo}(1) with $b=|S|\ge r/6$, and let $\mu$ be the uniform probability measure on $S$. \leavevmode\phantomsection\label{nd:14}%
+For each walk $i\in\{1,\ldots,k\}$, let $Z_i = t^{-1}\sum_{x\in S} L^{(i)}(x)$ be its normalized weighted occupation of $S$. The variables $Z_1,\ldots,Z_k$ are independent, take values in $[0,1]$, and satisfy $\E[Z_i]=b/n$ by stationarity. Since $\langle\mu,L\rangle=(t/b)\sum_{i=1}^k Z_i$, the event $\{\langle\mu,L\rangle<m/2\}$ coincides with $\{\sum_{i=1}^k Z_i < kb/(2n)\}$. By convexity of $z\mapsto e^{-z}$ on $[0,1]$, we have $e^{-z}\le 1-(1-e^{-1})z$ for $z\in[0,1]$, so
+\[
+\E\bigl[e^{-Z_i}\bigr] \le 1-(1-e^{-1})\frac{b}{n} \le \exp\!\left(-(1-e^{-1})\frac{b}{n}\right).
+\]
+Independence and Markov's inequality therefore give
+\[
+\PP\!\left\{\langle\mu,L\rangle<\frac{m}{2}\right\}
+\le e^{kb/(2n)}\prod_{i=1}^k \E\bigl[e^{-Z_i}\bigr]
+\le \exp\!\left(-\Bigl(\frac12 - e^{-1}\Bigr)\frac{kb}{n}\right)
+\le e^{-kr/(48n)} \le e^{-\lambda},
+\]
+using $\frac12-e^{-1}>1/8$ and $b\ge r/6$. Next, apply Lemma~\ref{lem:transfer} with $u=\sqrt{m/2}>v=\sqrt{m}/2>0$ and $R=2r$:
+\[
+\PP\!\left\{\langle\mu,L\rangle\ge \frac{m}{2},\ L(y)\le \frac{m}{4}\right\}
+\le \exp\!\left(-\frac{(1/\sqrt{2}-1/2)^2}{2}\,\frac{m}{r}\right)
+\le e^{-m/(64r)} \le e^{-\lambda},
+\]
+where $\frac12(1/\sqrt{2}-1/2)^2=(3-2\sqrt{2})/8>1/64$ (equivalently $23^2=529>512=(16\sqrt{2})^2$). Summing the two bounds proves \eqref{eq:base} for $r<n$.
+
+When $r=n$, take $\mu$ to be the uniform probability measure on $V$. Then $\langle\mu,L\rangle = m$ deterministically, and \eqref{eq:path} implies that $\mu$ satisfies \eqref{eq:avg} with $R=6n$. Applying Lemma~\ref{lem:transfer} with $u=\sqrt{m}>v=\sqrt{m}/2>0$ and $R=6n$ yields
+\[
+\PP\!\left\{L(y)<\frac{m}{4}\right\}
+\le \PP\!\left\{\langle\mu,L\rangle\ge m,\ L(y)\le \frac{m}{4}\right\}
+\le e^{-m/(24n)} \le e^{-m/(64n)} = e^{-\lambda} \le 2e^{-\lambda},
+\]
+so \eqref{eq:base} holds in both cases.
+
+We now chain down to unit resistance (Figure~\ref{fig:chain}). \leavevmode\phantomsection\label{nd:13}%
+Let $J$ be the least nonnegative integer such that $r 16^{-J}\le 1$, and set $s_j = r 16^{-j}$ for $j=0,1,\ldots,J$. Notice that $0<s_j\le r\le n$ for every $j$. For each $j\in\{0,\ldots,J\}$, fix a deterministic net $N_j=N(s_j)$ from Lemma~\ref{lem:geo}(2) with $N_J=V$ (permitted since $s_J\le 1$) and $|N_j|\le 128n/s_j = 128(n/r)16^j$. \leavevmode\phantomsection\label{nd:12}%
+For each $j\in\{1,\ldots,J\}$ and each $y\in N_j$, fix a deterministic parent $\pi_j(y)\in N_{j-1}$ with $D(\pi_j(y),y)\le s_{j-1}$. \leavevmode\phantomsection\label{nd:11}%
+Define the decreasing thresholds
+\[
+u_j = \frac{\sqrt{m}}{4}(1+2^{-j}) \qquad (j=0,1,\ldots,J),
+\]
+so that $u_0^2=m/4$, $u_{j-1}-u_j=\frac{\sqrt{m}}{4}2^{-j}>0$, and $u_J^2>m/16$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.6cm,y=1cm,font=\small,
+  dot/.style={circle,fill,inner sep=1.6pt}]
+  \foreach \i in {0,2,...,14}
+    {\draw[gray] (0,0) -- (\i,-1.6);
+     \draw[thick] (\i,-1.6) -- (\i,-3.2);}
+  \foreach \i in {1,3,...,15}
+    {\draw[thick,blue!70!black] (\i-1,-1.6) -- (\i,-3.2);}
+  \node[circle,fill,inner sep=2.6pt] at (0,0) {};
+  \foreach \i in {0,2,...,14}
+    {\node[dot] at (\i,-1.6) {};}
+  \foreach \i in {0,...,15}
+    {\node[dot] at (\i,-3.2) {};
+     \node[font=\footnotesize] at (\i,-3.6) {$\i$};}
+  \node at (16,-1.6) {$\cdots$};
+  \node at (16,-3.2) {$\cdots$};
+  \node[anchor=east] at (-0.7,0) {$N_0=N(64)$};
+  \node[anchor=east] at (-0.7,-1.6) {$N_1=N(4)$};
+  \node[anchor=east] at (-0.7,-3.2) {$N_2=V$};
+  \node[anchor=west] at (17,0) {$L\ge u_0^2=m/4$};
+  \node[anchor=west] at (17,-1.6) {$L\ge u_1^2=9m/64$};
+  \node[anchor=west] at (17,-3.2) {$L\ge u_2^2=25m/256$};
+\end{tikzpicture}
+\caption{Nets, parents and thresholds on the cycle $C_{64}$ with $r=n=64$, so that $J=2$ and the scales are $64$, $4$, $1/4$; vertices $0$ to $15$ are shown. One vertex is within resistance $64$ of everything. Every second vertex forms $N_1$, since neighbors are at resistance $63/16\le 4$ and vertices two steps apart are at resistance $31/4>4$. Each line joins a point to its parent. If the root has $L\ge m/4$ and no line loses more than the drop in threshold, every vertex ends with $L\ge 25m/256>m/16$.}
+\label{fig:chain}
+\end{figure}
+
+For any $j\in\{1,\ldots,J\}$ and $y\in N_j$ with parent $x=\pi_j(y)\in N_{j-1}$, the point mass $\mu=\delta_x$ satisfies \eqref{eq:avg} with $R=s_{j-1}$, since $(f(x)-f(y))^2\le D(x,y)\cE(f)\le s_{j-1}\cE(f)$ for every $f\in\mathbb{R}^V$. Applying Lemma~\ref{lem:transfer} with $u=u_{j-1}>v=u_j>0$ and $R=s_{j-1}$ gives
+\[
+\PP\!\left\{L(x)\ge u_{j-1}^2,\ L(y)<u_j^2\right\}
+\le \exp\!\left(-\frac{(u_{j-1}-u_j)^2}{s_{j-1}}\right)
+= \exp\!\left(-\frac{m}{64r}\,4^{j-1}\right)
+\le \exp\!\left(-\lambda\, 4^{j-1}\right),
+\]
+since $(u_{j-1}-u_j)^2/s_{j-1} = \frac{m}{16}4^{-j}/(r 16^{-(j-1)}) = \frac{m}{64r}4^{j-1}$ and $m/(64r)\ge\lambda$ in both the $r<n$ and $r=n$ cases. (If $x=y$, the event is empty and the bound holds trivially.)
+
+If $L(z)\ge u_0^2=m/4$ for all $z\in N_0$ and none of the parent-child events $\{L(\pi_j(y))\ge u_{j-1}^2,\, L(y)<u_j^2\}$ ($1\le j\le J$, $y\in N_j$) occurs, then induction on $j$ yields $L(y)\ge u_j^2$ for all $y\in N_j$, and in particular $\min_{y\in V} L(y)\ge u_J^2 > m/16$ because $N_J=V$. (When $J=0$, there are no parent-child events and $N_0=V$ directly gives $\min_{y\in V} L(y)\ge m/4>m/16$.) Taking a union bound over these deterministic events and applying \eqref{eq:base} gives
+\[
+\PP\!\left\{\min_{x\in V} L(x) < \frac{m}{16}\right\}
+\le |N_0|\cdot 2e^{-\lambda} + \sum_{j=1}^J |N_j|\,e^{-\lambda 4^{j-1}}
+\le 128\,\frac{n}{r}\left(2e^{-\lambda} + \sum_{j=1}^J 16^j e^{-\lambda 4^{j-1}}\right).
+\]
+For every $j\ge 1$, the ratio of consecutive summands is $16\exp(-3\lambda 4^{j-1})\le 16e^{-3\lambda}\le 16e^{-6}<1/2$ because $\lambda\ge 2$. Therefore the sum is bounded by twice its $j=1$ term, namely $32e^{-\lambda}$, and hence
+\[
+\PP\!\left\{\min_{x\in V} L(x) < \frac{m}{16}\right\}
+\le 128(2+32)\,\frac{n}{r}\,e^{-\lambda} = 4352\,\frac{n}{r}\,e^{-\lambda}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We divide the proof into two steps.
+
+\leavevmode\phantomsection\label{nd:10}%
+\emph{Step 1: Worst-case single-walk cover time.}
+For a single lazy walk $(X_a)_{a\ge 0}$ started at any deterministic vertex $x_0\in V$, its cover time $T_G^{(1)}=\min\{t\ge 0:\{X_0,\ldots,X_t\}=V\}$ satisfies
+\begin{equation}\label{eq:onewalk}
+\E_{x_0}\bigl[T_G^{(1)}\bigr] \le 2060n^2.
+\end{equation}
+Indeed, Feige~\cite{Fei} proved that the simple random walk without laziness on a $d$-regular graph has expected cover time at most $2n^2$ from every start (see \cite[Chapter~6, Theorem~15]{AF}). The lazy walk is obtained from the walk without laziness by inserting holding steps. The numbers of steps used by the successive moves are independent and identically distributed, equal to $j\ge 1$ with probability $2^{-j}$, and independent of the vertices visited. The number of moves needed to cover depends only on the vertices visited, and each move uses two steps on average, so by Wald's identity $\E_{x_0}[T_G^{(1)}]\le 2\cdot 2n^2=4n^2\le 2060n^2$.
+
+\leavevmode\phantomsection\label{nd:9}%
+\emph{Step 2: Bound for $k$ walks.}
+Let $k\ge 1$, and set
+\[
+a = \frac{n\log(k+1)}{k}, \qquad r = 1024a.
+\]
+There are three cases (Figure~\ref{fig:cases}). If $r\ge n$, then $n\le 1024a$. Bounding $T_G$ by the cover time of the first walk alone and averaging \eqref{eq:onewalk} over its uniform starting vertex gives
+\[
+\E[T_G] \le 2060n^2 \le 2060\cdot 1024^2\,a^2.
+\]
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[line width=3pt,blue!70!black] (0,0) -- (4.5,0);
+  \draw[line width=3pt,green!45!black] (4.5,0) -- (9.7,0);
+  \draw[line width=3pt,red!75!black] (9.7,0) -- (14.2,0);
+  \draw[->,thick] (14.2,0) -- (14.8,0) node[right] {$k$};
+  \draw[thick] (0,-0.2) -- (0,0.2);
+  \draw[thick] (4.5,-0.2) -- (4.5,0.2);
+  \draw[thick] (9.7,-0.2) -- (9.7,0.2);
+  \node[below] at (0,-0.2) {$k=1$};
+  \node[below] at (4.5,-0.2) {$r=n$};
+  \node[below] at (9.7,-0.2) {$r=1$};
+  \node[anchor=south,align=center,text width=4cm] at (2.25,0.3)
+    {$k\le 9364$: here $r\ge n$\\[3pt] one walk alone is within the bound};
+  \node[anchor=south,align=center,text width=4.4cm] at (7.1,0.3)
+    {$1\le r<n$\\[3pt] all $k$ walks up to $t=\lceil r^2\rceil$, then walk $1$ if needed};
+  \node[anchor=south,align=center,text width=4cm] at (12.1,0.3)
+    {$r<1$: here $k>1024\,n\log(k+1)$\\[3pt] the starting points almost always cover $V$};
+\end{tikzpicture}
+\caption{The case split in the number of walks, for a fixed graph. As $k$ grows the scale $r=1024n\log(k+1)/k$ decreases. Only the middle range uses Proposition~\ref{prop:tail}; on the left one walk is enough, and on the right there is almost nothing left to cover at time $0$. The axis is not to scale.}
+\label{fig:cases}
+\end{figure}
+
+Assume now that $1\le r<n$. Let $t=\lceil r^2\rceil$, an integer satisfying $r^2\le t\le 2r^2$. Then $kr/n = 1024\log(k+1)$ and $m/r = kt/(nr)\ge kr^2/(nr) = kr/n$, so the parameter in Proposition~\ref{prop:tail} is
+\[
+\lambda = \frac{kr}{64n} = 16\log(k+1) \ge 16\log 2 \ge 2.
+\]
+Because $m=kt/n>0$, the event $\{T_G>t\}$ implies $\min_{x\in V} L(x)=0<m/16$. Proposition~\ref{prop:tail} therefore yields
+\[
+\PP\{T_G>t\}
+\le 4352\,\frac{n}{r}\,(k+1)^{-16}
+\le 4352\,k\,(k+1)^{-16}
+\le k^{-2},
+\]
+where we used $n/r = k/(1024\log(k+1))\le k$, $(k+1)^{13}\ge 2^{13}=8192\ge 4352$, and $(k+1)^3\ge k^3$.
+
+\leavevmode\phantomsection\label{nd:8}%
+Let $\cH_t=\sigma(X^i_b : 1\le i\le k,\ 0\le b\le t)$ be the full history of all $k$ walks up to the deterministic time $t$, and let $\widetilde{T}=\min\{s\ge 0:\{X^1_{t+b}:0\le b\le s\}=V\}$ be the time after $t$ for the first walk alone to cover $V$. Then $T_G\le t+\one_{\{T_G>t\}}\widetilde{T}$ pointwise, $\{T_G>t\}\in\cH_t$, and by the Markov property at time $t$ together with \eqref{eq:onewalk}, $\E[\widetilde{T}\mid\cH_t]\le 2060n^2$ almost surely (Figure~\ref{fig:restart}). Consequently,
+\[
+\E[T_G]
+\le t + 2060n^2\,\PP\{T_G>t\}
+\le 2r^2 + \frac{2060n^2}{k^2}
+\le \left(2\cdot 1024^2 + \frac{2060}{(\log 2)^2}\right)a^2,
+\]
+since $\log(k+1)\ge\log 2$ gives $n/k\le a/\log 2$. Here $2\cdot 1024^2 + 2060/(\log 2)^2 < 2060\cdot 1024^2$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[thick,blue!70!black] plot coordinates
+    {(0,1.2) (0.6,1.4) (1.2,1.1) (1.8,1.35) (2.4,1.05) (3,1.25) (3.6,1.45) (4.2,1.15) (4.8,1.3) (5.4,1.05) (6,1.2)};
+  \draw[thick,gray] plot coordinates
+    {(0,0.4) (0.6,0.2) (1.2,0.45) (1.8,0.6) (2.4,0.35) (3,0.55) (3.6,0.25) (4.2,0.4) (4.8,0.15) (5.4,0.45) (6,0.3)};
+  \draw[thick,gray] plot coordinates
+    {(0,-0.9) (0.6,-0.7) (1.2,-0.95) (1.8,-0.75) (2.4,-1.05) (3,-0.85) (3.6,-0.65) (4.2,-0.9) (4.8,-0.75) (5.4,-1) (6,-0.8)};
+  \node at (3,-0.15) {$\vdots$};
+  \node[anchor=east] at (-0.15,1.2) {walk $1$};
+  \node[anchor=east] at (-0.15,0.4) {walk $2$};
+  \node[anchor=east] at (-0.15,-0.9) {walk $k$};
+  \draw[dashed] (6,-1.5) -- (6,2);
+  \draw[very thick,red!75!black] plot coordinates
+    {(6,1.2) (6.6,1.45) (7.2,1.15) (7.8,1.35) (8.4,1.05) (9,1.3) (9.6,1.1) (10.2,1.4) (10.8,1.15) (11.4,1.3) (12,1.2)};
+  \fill (6,1.2) circle (2pt);
+  \node[anchor=south east] at (6,1.45) {$X^1_t$};
+  \node[anchor=south] at (9.2,1.6) {only if $T_G>t$: walk $1$ goes on alone};
+  \node[align=center,text width=5.4cm] at (9.2,0.1)
+    {at most $2060n^2$ further steps in expectation, from wherever it stands at time $t$};
+  \draw[->] (0,-1.5) -- (12.7,-1.5) node[right] {time};
+  \draw (0,-1.6) -- (0,-1.4);
+  \draw (12,-1.6) -- (12,-1.4);
+  \node[below] at (0,-1.6) {$0$};
+  \node[below] at (6,-1.6) {$t=\lceil r^2\rceil$};
+  \node[below] at (12,-1.6) {$t+\widetilde{T}$};
+\end{tikzpicture}
+\caption{The recovery after a failure. All $k$ walks run to time $t$. In the rare case that a vertex is still missing, the other walks are ignored and walk $1$ finishes. Its position at time $t$ is not uniform once we condition on failure, which is why the single-walk bound has to hold from every starting vertex.}
+\label{fig:restart}
+\end{figure}
+
+It remains to treat $r<1$. Then $k>1024\,n\log(k+1)>n$. The probability that a given vertex holds no walk at time $0$ is $(1-1/n)^k\le e^{-k/n}$, so
+\[
+\PP\{T_G>0\}\le n\,e^{-k/n}\le n\,(k+1)^{-1024}.
+\]
+Applying \eqref{eq:onewalk} to the first walk, conditionally on the initial positions of all walks, gives $\E[T_G]\le 2060n^2\,\PP\{T_G>0\}\le 2060\,n^3(k+1)^{-1024}$. Since $n<k$ and $\log(k+1)\ge\log 2$,
+\[
+n^3(k+1)^{-1024}
+= a^2\,\frac{n k^2}{(k+1)^{1024}\log^2(k+1)} \le a^2,
+\]
+and therefore $\E[T_G]\le 2060\,a^2$. Hence the universal constant $C=2060\cdot 1024^2$ holds in all three cases. Finally, for every $n\ge 8$ we have $\log 8 = 3\log 2 > 2$ and $\log n < n$, so $2\le\lfloor\log n\rfloor\le n$.
+\end{proof}
+
+\needspace{5\baselineskip}
+\begin{remark}\label{rem:step1}
+The bound \eqref{eq:onewalk} can also be proved without Feige's theorem, from Proposition~\ref{prop:tail} and hitting times. Let $X$ and $x_0$ be as in Step~1. \leavevmode\phantomsection\label{nd:7}%
+For any $y\in V$, let $H_y=\min\{a\ge 0: X_a=y\}$ and $h_y(x)=\E_x[H_y]$. \leavevmode\phantomsection\label{nd:6}%
+Because $G$ is connected, from every vertex $w\in V$ there is a simple path to $y$ of length $\ell\le n-1$, which the walk follows with probability at least $(2d)^{-\ell}\ge (2d)^{-(n-1)}=:p_0>0$. By the Markov property at multiples of $n-1$, $\PP_x(H_y>j(n-1))\le (1-p_0)^j$ for all $j\ge 0$, so $h_y(x)<\infty$ for all $x,y\in V$. First-step analysis gives $h_y(z)=1+(Ph_y)(z)$ for $z\ne y$, that is, $(Ah_y)(z)=1$ for $z\ne y$. Because $\one^{\mathsf{T}}A=0$, the entries of $Ah_y$ sum to zero, forcing $(Ah_y)(y)=1-n$; hence $Ah_y=\one-n\delta_y$. Subtracting the equations for $y$ and $x$ yields $A(h_y-h_x)=n(\delta_x-\delta_y)=nb_{xy}$. Since $b_{xy}=AA^+b_{xy}$ and $A$ is symmetric,
+\[
+h_y(x)+h_x(y) = \langle b_{xy},h_y-h_x\rangle
+              = \langle A^+b_{xy},A(h_y-h_x)\rangle
+              = n\langle b_{xy},A^+b_{xy}\rangle
+              = nD(x,y) \le 6n^2
+\]
+by \eqref{eq:path} (and trivially for $x=y$). In particular, $h_y(x)\le 6n^2$ for all $x,y\in V$.
+
+Now let $U_0,U_1,\ldots$ be independent random variables, each uniformly distributed on $V$, and independent of the walk $(X_a)_{a\ge 0}$. \leavevmode\phantomsection\label{nd:5}%
+Set $T_0=1024n^2$ and define inductively $\sigma_{-1}=0$ and, for $j\ge 0$,
+\[
+\tau_j = \min\{a\ge \sigma_{j-1} : X_a = U_j\},
+\qquad
+\sigma_j = \tau_j + T_0.
+\]
+Let $F_j=\{\{X_a:\tau_j\le a\le \sigma_j\}\ne V\}$ be the event that the post-hit segment of trial $j$ fails to cover $V$, and let $A_j=\bigcap_{i=0}^{j-1} F_i$ (with $A_0$ the full probability space). \leavevmode\phantomsection\label{nd:4}%
+Let $\cF^{(j)}_a = \sigma(U_0,\ldots,U_{j-1},X_0,\ldots,X_a)$ and $\cG_j = \cF^{(j)}_{\sigma_{j-1}}$. By induction on $j$, $\sigma_{j-1}$ is an almost surely finite $\cF^{(j)}$-stopping time, $A_j\in\cG_j$, and $U_j$ is independent of the pair formed by $\cG_j$ and the shifted walk $(X_{\sigma_{j-1}+a})_{a\ge 0}$, jointly (by the strong Markov property at $\sigma_{j-1}$, this shifted walk has law $\PP_{X_{\sigma_{j-1}}}$ given $\cG_j$).
+
+Conditional on $\cG_j$ and $U_j=y$:
+\begin{itemize}
+\item the expected duration of trial $j$ is $h_y(X_{\sigma_{j-1}})+T_0\le 6n^2+1024n^2=1030n^2$, so averaging over $U_j$ yields $\E[\sigma_j-\sigma_{j-1}\mid\cG_j]\le 1030n^2$ almost surely;
+\item by the strong Markov property at the hitting time $\tau_j$ of $y$, the segment $(X_{\tau_j+a})_{0\le a\le T_0}$ has law $\PP_y$ independently of $\cG_j$. Averaging over the uniform variable $U_j$ (without conditioning on the waiting duration $\tau_j-\sigma_{j-1}$) shows that $\PP(F_j\mid\cG_j)$ equals the probability that a single stationary walk fails to cover $V$ in $T_0=1024n^2$ steps.
+\end{itemize}
+Applying Proposition~\ref{prop:tail} with $k=1$, $r=n$, and $t=T_0=1024n^2$ gives $m=1024n$ and $\lambda=m/(64n)=16\ge 2$, whence
+\[
+\PP(F_j\mid\cG_j) \le \PP\!\left\{\min_{x\in V} L(x)<\frac{m}{16}\right\} \le 4352\,e^{-16} < \frac12
+\qquad\text{almost surely.}
+\]
+Because $A_{j+1}=A_j\cap F_j$ and $A_j\in\cG_j$, induction gives $\PP(A_j)\le 2^{-j}$ for every $j\ge 0$. \leavevmode\phantomsection\label{nd:3}%
+In particular, $J^*=\min\{j\ge 0: F_j^c\text{ occurs}\}$ is finite almost surely, and $T_G^{(1)}\le \sigma_{J^*}=\sum_{j=0}^\infty (\sigma_j-\sigma_{j-1})\one_{A_j}$ almost surely. Since all summands are nonnegative and $A_j\in\cG_j$, Tonelli's theorem yields
+\[
+\E_{x_0}\bigl[T_G^{(1)}\bigr]
+\le \sum_{j=0}^\infty \E\!\left[\one_{A_j}\,\E[\sigma_j-\sigma_{j-1}\mid\cG_j]\right]
+\le \sum_{j=0}^\infty 1030n^2\cdot 2^{-j}
+= 2060n^2,
+\]
+which is \eqref{eq:onewalk}.
+\end{remark}
+
+\needspace{5\baselineskip}
+\begin{remark}\label{rem:extensions}
+\leavevmode
+\begin{enumerate}
+\item \emph{Non-lazy simple random walks.} Theorem~\ref{thm:main} implies the same upper bound (with the same constant $C$) for $k$ independent non-lazy simple random walks started from independent uniform vertices. \leavevmode\phantomsection\label{nd:2}%
+Indeed, couple each lazy walk $X^i$ with a non-lazy walk $Y^i$ having the same initial vertex $Y^i_0=X^i_0$ and the same sequence of non-holding moves: after $t$ steps, $X^i$ has taken $N^i_t\sim\operatorname{Binomial}(t,1/2)$ moves with $N^i_t\le t$, so $\{X^i_0,\ldots,X^i_t\}\subseteq\{Y^i_0,\ldots,Y^i_t\}$ for every $i$ and $t$, and the non-lazy cover time is bounded pointwise by $T_G$.
+\item \emph{Necessity of independent uniform starts and simplicity.} Both hypotheses in Theorem~\ref{thm:main} are necessary. \leavevmode\phantomsection\label{nd:1}%
+If all $k$ walks start at a single common uniform vertex on the cycle $C_n$ and evolve independently (Figure~\ref{fig:common}), lifting walk $i$ to a lazy walk $(S^i_a)_{a\ge 0}$ on $\mathbb{Z}$ with $S^i_0=0$ and stopping at $\sigma_i=\min(\tau_i,t)$, where $\tau_i=\min\{a\ge 0:|S^i_a|=b\}$ and $b=\lfloor n/2\rfloor$, gives $\E[(S^i_{\sigma_i})^2]=\frac12\E[\sigma_i]\le t/2$ and hence $\PP(\tau_i\le t)\le t/(2b^2)$ by Markov's inequality. Covering the antipodal vertex requires $\min_i \tau_i\le t$, so a union bound yields $\PP(T_G\le t)\le kt/(2b^2)$. Setting $t=\lfloor b^2/k\rfloor$ for $k\le b^2$ gives $\E[T_G]\ge t/2=\Omega(n^2/k)$, which exceeds $(n\log(k+1)/k)^2$ by a factor of $\Omega(k/\log^2(k+1))\to\infty$ when $k=\lfloor\log n\rfloor$. \leavevmode\phantomsection\label{nd:0}%
+Likewise, simplicity cannot be dropped: taking two copies of $K_4$ with every internal edge replaced by $M$ parallel edges and joining the two copies by a single perfect matching produces a connected $(3M+1)$-regular multigraph $G_M$ on $n=8$ vertices (Figure~\ref{fig:multi}). For $k=2$, both walks start in the same copy with probability $1/2$; before a crossing, each walk crosses with probability $q=\frac{1}{2(3M+1)}$, so the per-step probability that at least one crosses is $2q-q^2<\frac{1}{3M+1}$, yielding $\E[T_{G_M}]>(3M+1)/2\to\infty$ as $M\to\infty$.
+\end{enumerate}
+\end{remark}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  walker/.style={circle,fill=blue!70!black,inner sep=2pt}]
+  \draw (0,0) circle (2);
+  \draw[line width=4pt,blue!35] (45:2) arc (45:135:2);
+  \foreach \ang in {82,90,98}
+    {\node[walker] at (\ang:2) {};}
+  \node[circle,draw=red!75!black,very thick,fill=white,inner sep=3pt] at (270:2) {};
+  \node[align=center] at (0,0.75) {reach of the\\ walks, about $\sqrt{t}$};
+  \node[align=center] at (0,-1.1) {antipode, at\\ distance $b$};
+  \node at (0,-2.7) {(a) one common start};
+  \begin{scope}[xshift=7.5cm]
+    \draw (0,0) circle (2);
+    \draw[line width=4pt,red!40] (170:2) arc (170:260:2);
+    \foreach \ang in {10,55,140,170,260,330}
+      {\node[walker] at (\ang:2) {};}
+    \node[align=center] at (0,0) {largest gap,\\ about $(n/k)\log k$};
+    \node at (0,-2.7) {(b) independent uniform starts};
+  \end{scope}
+\end{tikzpicture}
+\caption{Where the hypothesis of independent starts enters. In (a) all walks leave from one vertex and after time $t$ are still typically within order $\sqrt{t}$ of it, so the far side needs time of order $n^2/k$. In (b) the walks are spread out, and only the gaps between them have to be crossed; the largest one (thick arc) typically has length of order $(n/k)\log k$.}
+\label{fig:common}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  dot/.style={circle,fill,inner sep=1.8pt}]
+  \foreach \x in {0,5}
+    {\draw[very thick] (\x,0) rectangle (\x+2,1.8);
+     \draw[very thick] (\x,0) -- (\x+2,1.8);
+     \draw[very thick] (\x,1.8) -- (\x+2,0);}
+  \draw (2,1.8) -- (5,1.8);
+  \draw (2,0) -- (5,0);
+  \draw (0,1.8) .. controls (1,3.2) and (6,3.2) .. (7,1.8);
+  \draw (0,0) .. controls (1,-1.4) and (6,-1.4) .. (7,0);
+  \foreach \x in {0,2,5,7}
+    {\node[dot] at (\x,0) {};
+     \node[dot] at (\x,1.8) {};}
+  \node[circle,fill=red!75!black,inner sep=3pt] at (0,1.8) {};
+  \node[circle,fill=red!75!black,inner sep=3pt] at (2,0) {};
+  \node at (3.5,3.25) {four single matching edges};
+  \node at (3.5,2.25) {$q=\frac{1}{2(3M+1)}$};
+  \node at (0.8,-1.6) {$K_4$, each edge $M$ times};
+  \node at (6.2,-1.6) {$K_4$, each edge $M$ times};
+\end{tikzpicture}
+\caption{The multigraph $G_M$. Heavy lines stand for $M$ parallel edges, thin lines for one edge. When both walks (large dots) start in the same copy, nothing in the other copy is visited until one of them takes a matching edge, which at each step has probability only $q$ per walk.}
+\label{fig:multi}
+\end{figure}
+
+\section{Open problems}\label{sec:open}
+\begin{enumerate}
+\item Find the sharp constant. Over connected regular graphs on $n$ vertices, what is the largest value of
+$\E[T_G]\,k^2/(n\log k)^2$ as $n$ and $k$ tend to infinity with $\log k=o(\log n)$, and which graphs attain it?
+The constant in Theorem~\ref{thm:main} is far larger than what any example we know requires.
+\item For every connected graph with $m$ edges and minimum degree $d_{\min}$,
+\cite[Theorem~3.1]{RSS} has a factor $\log^2 n$. For which graphs, and which $k\le n$, may it be replaced by
+$\log^2(k+1)$ when the walks start independently from the stationary distribution? Our proof uses that the
+graph is regular, both for the stationary distribution and in Lemma~\ref{lem:geo}.
+\end{enumerate}
+
+\section*{Code and data availability}
+\par\begingroup\raggedright The source of this paper is at \url{https://github.com/yspennstate/multiple-walk-cover-time}. No data set is used. The script \texttt{code/check.py} there checks numerically, on small cycles and other small regular graphs, inequalities used in the proof; these checks are not part of the proof. The method of Math Brain is described, with worked examples, at \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo,Atlas}.\par\endgroup
+The Math Brain research atlas is at
+\url{https://yspennstate.github.io/math-brain/}~\cite{Atlas}.
+
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (ISF) (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+This paper is part of a research program on which artificial intelligence (AI) agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Competing interests}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\section*{\Large Declaration of generative AI and AI-assisted technologies}
+OpenAI Codex found the proof: the occupation comparison of Lemma~\ref{lem:transfer}, the resistance nets of
+Lemma~\ref{lem:geo} and the chaining of Proposition~\ref{prop:tail}. Gemini (Google) audited it and drafted the
+text. Claude (Anthropic) checked every step, extended the range of $k$ to all $k\ge1$, compared the bound with
+earlier work, drew the figures, wrote the numerical checks and revised the text. The work passed through separate
+agents in turn: one Codex agent for the proof, two Gemini audits, one Claude agent that refereed the draft
+against the literature and one that revised it, and a further Claude reading of the final text. The question comes from Rivera,
+Sauerwald and Sylvester~\cite{RSS}. The argument rests on the work of Croydon~\cite{Cro} on the concentration of
+local times, of Kahn, Linial, Nisan and Saks~\cite{KLNS} on covering regular graphs, and of Feige~\cite{Fei},
+whose bound for one walk finishes the proof, together with Foster's identity for effective resistances.
+
+The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{10}
+
+\bibitem{AAKKLT}
+N.~Alon, C.~Avin, M.~Kouck\'y, G.~Kozma, Z.~Lotker, and M.~R. Tuttle.
+\emph{Many random walks are faster than one}.
+Combinatorics, Probability and Computing \textbf{20} (2011), 481--502.
+Digital object identifier (doi): 10.1017/S0963548311000125.
+
+\bibitem{AF}
+D.~Aldous and J.~A. Fill.
+\emph{Reversible Markov chains and random walks on graphs}.
+Unfinished monograph; Chapter~6, \emph{Cover times}, version of October 31, 1994.
+\url{https://www.stat.berkeley.edu/~aldous/RWG/Chap6.pdf}.
+
+\bibitem{BFHM}
+I.~Benjamini, L.~R. Fontes, J.~Hermon, and F.~P. Machado.
+\emph{On an epidemic model on finite graphs}.
+arXiv:1610.04301v5, 2016.
+
+\bibitem{Cro}
+D.~A. Croydon.
+\emph{Moduli of continuity of local times of random walks on graphs in terms of the resistance metric}.
+Transactions of the London Mathematical Society \textbf{2} (2015), 57--79.
+doi:10.1112/tlms/tlv003; arXiv:1405.2765.
+
+\bibitem{ES}
+R.~Els\"asser and T.~Sauerwald.
+\emph{Tight bounds for the cover time of multiple random walks}.
+Theoretical Computer Science \textbf{412} (2011), 2623--2641.
+doi:10.1016/j.tcs.2010.08.010.
+
+\bibitem{Fei}
+U.~Feige.
+\emph{Collecting coupons on trees, and the cover time of random walks}.
+Computational Complexity \textbf{6} (1996), 341--356.
+doi:10.1007/BF01270386.
+
+\bibitem{HS}
+J.~Hermon and P.~Sousi.
+\emph{Covering a graph with independent walks}.
+Electronic Journal of Probability \textbf{30} (2025), 1--24.
+doi:10.1214/25-EJP1348; arXiv:2104.00665.
+
+\bibitem{KLNS}
+J.~D. Kahn, N.~Linial, N.~Nisan, and M.~E. Saks.
+\emph{On the cover time of random walks on graphs}.
+Journal of Theoretical Probability \textbf{2} (1989), 121--128.
+doi:10.1007/BF01048274.
+
+\bibitem{RSS}
+N.~Rivera, T.~Sauerwald, and J.~Sylvester.
+\emph{Multiple random walks on graphs: mixing few to cover many}.
+Combinatorics, Probability and Computing \textbf{32} (2023), 594--637.
+doi:10.1017/S0963548322000372; arXiv:2011.07893.
+
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}.
+
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{Atlas} Y. Shmalo, \emph{Math Brain research atlas}. \url{https://yspennstate.github.io/math-brain/}.
+
+\end{thebibliography}
+
+\section*{Table of notation}\phantomsection\label{sec:notation}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.505\linewidth}cc@{}}
+\toprule
+Symbol & Meaning & Section & Definition\\
+\midrule
+\endhead
+$G=(V,E)$ & Finite connected simple regular graph. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:39]{p.~\pageref*{nd:39}}}\\[2pt]
+$n$, $d$ & Number of vertices; common degree. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:39]{p.~\pageref*{nd:39}}}\\[2pt]
+$k$ & Number of walks. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:37]{p.~\pageref*{nd:37}}}\\[2pt]
+$P$ & Transition matrix of the lazy walk. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:38]{p.~\pageref*{nd:38}}}\\[2pt]
+$\pi$ & Uniform (stationary) distribution. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:38]{p.~\pageref*{nd:38}}}\\[2pt]
+$X^i_a$ & Position of walk $i$ at time $a$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:37]{p.~\pageref*{nd:37}}}\\[2pt]
+$T_G$ & Joint cover time of the $k$ walks. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:36]{p.~\pageref*{nd:36}}}\\[2pt]
+$\mathbb{Z}$, $\mathbb{Z}_{\ge 0}$, $\mathbb{R}$, $\mathbb{R}_{\ge 0}$, $\mathbb{R}^V$ & Integers, nonnegative integers, reals, nonnegative reals, real functions on $V$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:36]{p.~\pageref*{nd:36}}}\\[2pt]
+$\log$ & Natural logarithm. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:36]{p.~\pageref*{nd:36}}}\\[2pt]
+$O(\cdot)$, $\Omega(\cdot)$, $\Theta(\cdot)$, $o(1)$ & Usual order notation. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:34]{p.~\pageref*{nd:34}}}\\[2pt]
+$\varepsilon$ & A fixed positive exponent, for $k\ge n^{\varepsilon}$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:32]{p.~\pageref*{nd:32}}}\\[2pt]
+$c$, $c'$ & Positive constants in the union bound of the overview. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:30]{p.~\pageref*{nd:30}}}\\[2pt]
+$\E$, $\PP$, $\E_x$ & Expectation and probability; $\E_x$ for a walk started at $x$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:35]{p.~\pageref*{nd:35}}}\\[2pt]
+$C$ & Universal constant. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:35]{p.~\pageref*{nd:35}}}\\[2pt]
+$C'$ & Constant of a quoted bound. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:31]{p.~\pageref*{nd:31}}}\\[2pt]
+$d_{\min}$, $m$ (quoted bound) & Minimum degree; number of edges, in the quoted bound only. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:33]{p.~\pageref*{nd:33}}}\\[2pt]
+$t_{\mathrm{cov}}$, $t_{\mathrm{cov}}^{(k)}(\pi)$ & Worst-case cover time of one walk; expected cover time of $k$ stationary walks. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:34]{p.~\pageref*{nd:34}}}\\[2pt]
+$\tau_{\mathrm{cov}}(k)$, $\E_{\pi^{\otimes k}}$ & Cover time of $k$ walks and its mean from stationary starts, in a quoted bound. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:31]{p.~\pageref*{nd:31}}}\\[2pt]
+$C_n$ & Cycle on $n$ vertices. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[nd:34]{p.~\pageref*{nd:34}}}\\[2pt]
+$t$ & Deterministic time. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:29]{p.~\pageref*{nd:29}}}\\[2pt]
+$L(x)$, $L^{(i)}$ & Occupation with half weight at both endpoints; the part of walk $i$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:29]{p.~\pageref*{nd:29}}}\\[2pt]
+$m$ & Average occupation $kt/n$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:29]{p.~\pageref*{nd:29}}}\\[2pt]
+$\one_{\{\cdot\}}$, $\one$ & Indicator; all-ones vector. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:28]{p.~\pageref*{nd:28}}}\\[2pt]
+$\langle f,g\rangle$, $\|f\|_2$ & Counting inner product; Euclidean norm. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:27]{p.~\pageref*{nd:27}}}\\[2pt]
+$A$, $\cE(f)$, $I$ & $A=I-P$, its Dirichlet form, the identity matrix. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:26]{p.~\pageref*{nd:26}}}\\[2pt]
+$\mu$, $R$ & Probability measure on $V$; its energy constant at $y$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:25]{p.~\pageref*{nd:25}}}\\[2pt]
+$y$, $x$, $z$, $w$ & Vertices ($w$ also a real number). & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:25]{p.~\pageref*{nd:25}}}\\[2pt]
+$u$, $v$ & Thresholds with $u>v>0$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:25]{p.~\pageref*{nd:25}}}\\[2pt]
+$F$, $B$, $M$ & Weight function; $\diag(e^{F/2})$; the matrix $BPB$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:24]{p.~\pageref*{nd:24}}}\\[2pt]
+$q$ (Lemma~\ref{lem:transfer}) & The ratio $v/u$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:23]{p.~\pageref*{nd:23}}}\\[2pt]
+$\delta_x$ & Unit point mass at $x$. & \hyperref[sec:transfer]{\S\ref*{sec:transfer}} & \mbox{\hyperref[nd:23]{p.~\pageref*{nd:23}}}\\[2pt]
+$D(x,y)$ & Effective resistance in the normalization of $A$. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:22]{p.~\pageref*{nd:22}}}\\[2pt]
+$A^+$, $b_{xy}$ & Pseudoinverse of $A$; the vector $\delta_x-\delta_y$. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:21]{p.~\pageref*{nd:21}}}\\[2pt]
+$\mathrm{span}$, $\one^\perp$, ${}^{\mathsf{T}}$ & Linear span; orthogonal complement of the constants; transpose. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:22]{p.~\pageref*{nd:22}}}\\[2pt]
+$\dist$, $B_G(y,h)$ & Graph distance; graph ball. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:20]{p.~\pageref*{nd:20}}}\\[2pt]
+$h$, $v_j$ & Radius or path length; vertices of a shortest path. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:19]{p.~\pageref*{nd:19}}}\\[2pt]
+$r$ (Lemma~\ref{lem:geo}) & Coarse scale. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:18]{p.~\pageref*{nd:18}}}\\[2pt]
+$S$, $b$ & Averaging set; a lower bound on its size. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:18]{p.~\pageref*{nd:18}}}\\[2pt]
+$s$, $N(s)$ & Scale; resistance net at that scale. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:18]{p.~\pageref*{nd:18}}}\\[2pt]
+$U_y$ & The set $\{x:D(x,y)<s/4\}$. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:17]{p.~\pageref*{nd:17}}}\\[2pt]
+$\mathrm{tr}$ & Trace. & \hyperref[sec:geo]{\S\ref*{sec:geo}} & \mbox{\hyperref[nd:16]{p.~\pageref*{nd:16}}}\\[2pt]
+$\lambda$ & Exponent in the tail bound. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:15]{p.~\pageref*{nd:15}}}\\[2pt]
+$Z_i$ & Normalized occupation of $S$ by walk $i$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:14]{p.~\pageref*{nd:14}}}\\[2pt]
+$J$, $s_j$ & Last level; the scales $r16^{-j}$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:13]{p.~\pageref*{nd:13}}}\\[2pt]
+$N_j$, $\pi_j$ & Net at level $j$; parent map. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:12]{p.~\pageref*{nd:12}}}\\[2pt]
+$u_j$ & Decreasing thresholds. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:11]{p.~\pageref*{nd:11}}}\\[2pt]
+$X_a$, $x_0$ & A single walk; its starting vertex. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:10]{p.~\pageref*{nd:10}}}\\[2pt]
+$T_G^{(1)}$ & Cover time of a single walk. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:10]{p.~\pageref*{nd:10}}}\\[2pt]
+$a$ & In the proof of Theorem~\ref{thm:main}, the number $n\log(k+1)/k$; elsewhere a time index, or a real number in a two-point inequality. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:9]{p.~\pageref*{nd:9}}}\\[2pt]
+$r$ (proof of Theorem~\ref{thm:main}) & The number $1024a$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:9]{p.~\pageref*{nd:9}}}\\[2pt]
+$\cH_t$, $\widetilde{T}$ & History up to time $t$; further time needed by walk $1$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:8]{p.~\pageref*{nd:8}}}\\[2pt]
+$\sigma(\cdot)$, $\mathrm{Binomial}(t,1/2)$ & Generated $\sigma$-field; binomial law. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:8]{p.~\pageref*{nd:8}}}\\[2pt]
+$H_y$, $h_y(x)$ & Hitting time of $y$; its mean from $x$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:7]{p.~\pageref*{nd:7}}}\\[2pt]
+$\ell$, $p_0$ & Path length; lower bound on the probability of following it. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:6]{p.~\pageref*{nd:6}}}\\[2pt]
+$U_j$, $T_0$ & Uniform targets; segment length $1024n^2$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:5]{p.~\pageref*{nd:5}}}\\[2pt]
+$\tau_j$, $\sigma_j$ & Hitting and end times of trial $j$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:5]{p.~\pageref*{nd:5}}}\\[2pt]
+$F_j$, $A_j$ & Failure of trial $j$; failure of all earlier trials. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:5]{p.~\pageref*{nd:5}}}\\[2pt]
+$\cF^{(j)}_a$, $\cG_j$ & Filtration; information before trial $j$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:4]{p.~\pageref*{nd:4}}}\\[2pt]
+$J^*$ & First successful trial. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:3]{p.~\pageref*{nd:3}}}\\[2pt]
+$Y^i$, $N^i_t$ & Walk without laziness; number of its moves. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:2]{p.~\pageref*{nd:2}}}\\[2pt]
+$S^i_a$, $\sigma_i$, $\tau_i$ & Lifted walk; hitting and stopping times. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:1]{p.~\pageref*{nd:1}}}\\[2pt]
+$b$ (Remark~\ref{rem:extensions}) & The number $\lfloor n/2\rfloor$. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:1]{p.~\pageref*{nd:1}}}\\[2pt]
+$q$ (Remark~\ref{rem:extensions}), $K_4$, $M$, $G_M$ & Crossing probability; complete graph, edge multiplicity and the multigraph. & \hyperref[sec:main]{\S\ref*{sec:main}} & \mbox{\hyperref[nd:0]{p.~\pageref*{nd:0}}}\\[2pt]
+\bottomrule
+\end{longtable}
+
+\end{document}
